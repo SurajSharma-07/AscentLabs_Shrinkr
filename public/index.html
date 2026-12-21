@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shrinkr — URL Shortener</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b8432e'/%3E%3Cpath d='M10 22L22 10M11 10h11v11' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 4.93" />
+            <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L13 19.07" />
+          </svg>
+        </span>
+        <span class="brand-name">shrinkr</span>
+      </a>
+      <div class="topbar-stats" id="topbar-stats" aria-live="polite">
+        <span id="stat-links">0</span> links &middot; <span id="stat-clicks">0</span> clicks
+      </div>
+    </header>
+
+    <div class="mode-banner" id="mode-banner" hidden>
+      <div class="mode-banner-text">
+        <strong>Static preview mode.</strong> GitHub Pages can&rsquo;t run the Node/Express server, so links here stay in this browser.
+        Connect a live backend URL or run <code>npm start</code> locally for real cross-device redirects.
+      </div>
+      <form class="backend-form" id="backend-form">
+        <input
+          type="url"
+          id="backend-url-input"
+          class="input input-sm mono"
+          placeholder="https://your-shrinkr-server.onrender.com"
+          aria-label="Backend server URL"
+        />
+        <button type="submit" class="btn btn-secondary btn-sm">Connect</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="backend-reset-btn" hidden>Disconnect</button>
+      </form>
+      <p class="field-error" id="backend-error" hidden></p>
+    </div>
+
+    <main>
+      <section class="intro">
+        <h1>Paste a long link, get a short one.</h1>
+        <p class="subtitle">Custom aliases supported. Every redirect bumps the click counter.</p>
+      </section>
+
+      <section class="card form-card" aria-label="Create a short link">
+        <form id="shorten-form" novalidate>
+          <div class="field">
+            <label for="url-input" class="label">Destination URL</label>
+            <input
+              id="url-input"
+              name="url"
+              type="url"
+              class="input mono"
+              placeholder="https://example.com/some/really/long/article"
+              autocomplete="off"
+              spellcheck="false"
+              required
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="field field-alias">
+              <label for="alias-input" class="label">Custom alias <span class="label-hint">(optional)</span></label>
+              <div class="alias-group">
+                <span class="alias-prefix mono" id="alias-prefix">/</span>
+                <input
+                  id="alias-input"
+                  name="customCode"
+                  type="text"
+                  class="input mono"
+                  placeholder="my-resume"
+                  maxlength="24"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="submit-btn">Shorten link</button>
+          </div>
+
+          <p class="field-error" id="form-error" role="alert" hidden></p>
+        </form>
+
+        <div class="result-bar" id="result-bar" hidden aria-live="polite">
+          <div class="result-main">
+            <span class="result-label">Short link ready</span>
+            <a id="result-link" class="result-url mono" href="#" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="result-copy-btn">Copy</button>
+            <a id="result-open-link" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener noreferrer">Open</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="links-section" aria-label="Created links">
+        <div class="section-head">
+          <h2>Links</h2>
+          <div class="toolbar">
+            <input
+              type="search"
+              id="search-input"
+              class="input input-sm"
+              placeholder="Filter links..."
+              aria-label="Filter links"
+            />
+            <select id="sort-select" class="input input-sm" aria-label="Sort links">
+              <option value="newest">Newest</option>
+              <option value="clicks">Most clicks</option>
+              <option value="oldest">Oldest</option>
+            </select>
+            <button type="button" class="btn btn-ghost btn-sm" id="refresh-btn" title="Refresh click counts">Refresh</button>
+          </div>
+        </div>
+
+        <div class="card list-card">
+          <div id="list-loading" class="list-state" hidden>Loading links...</div>
+          <div id="list-error" class="list-state list-state-error" hidden></div>
+          <div id="list-empty" class="list-state" hidden>
+            No links yet. Paste a URL above to create your first one.
+          </div>
+          <ul id="links-list" class="links-list"></ul>
+        </div>
+      </section>
+
+      <details class="api-notes">
+        <summary>REST API routes</summary>
+        <div class="api-grid mono">
+          <div><span class="method method-post">POST</span> /api/links</div>
+          <div class="api-desc">Body: <code>{"url": "https://...", "customCode": "optional"}</code></div>
+          <div><span class="method method-get">GET</span> /api/links</div>
+          <div class="api-desc">Supports <code>?q=term&amp;sort=newest|clicks|oldest</code></div>
+          <div><span class="method method-get">GET</span> /:code</div>
+          <div class="api-desc">Redirects (302) and increments click count</div>
+          <div><span class="method method-del">DELETE</span> /api/links/:code</div>
+          <div class="api-desc">Removes a saved link</div>
+        </div>
+      </details>
+    </main>
+
+    <footer class="footer">
+      <span>Shrinkr &middot; Ascent Labs Level 2 Task 4</span>
+      <span id="backend-status" class="status-text">Checking server...</span>
+    </footer>
+  </div>
+
+  <script src="./config.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

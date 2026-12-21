@@ -1,0 +1,18 @@
+{
+  "name": "ascentlabs-shrinkr",
+  "version": "1.0.0",
+  "description": "Shrinkr — a plain URL shortener built with Node.js, Express, and vanilla JS.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}
